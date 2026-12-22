@@ -1,0 +1,30 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: AGENTS.md checklist
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Need enough history to diff against the PR base / previous commits.
+          fetch-depth: 0
+
+      - name: Install PyYAML (frontmatter validation)
+        run: sudo apt-get update && sudo apt-get install -y python3-yaml
+
+      - name: Run validation suite
+        env:
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/validate_repo.py
