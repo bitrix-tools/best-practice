@@ -6,8 +6,13 @@ const { readSkills } = require('./rules.cjs');
 
 function resolveOutputPaths(args) {
   let readingPaths = false;
+  let awaitingFirstPath = false;
   let literal = false;
   return args.map((arg) => {
+    if (awaitingFirstPath) {
+      awaitingFirstPath = false;
+      return path.resolve(arg);
+    }
     if (literal || arg === '--') {
       literal = true;
       return arg;
@@ -16,6 +21,7 @@ function resolveOutputPaths(args) {
       return path.resolve(arg);
     }
     readingPaths = arg === '--output' || arg === '-o';
+    awaitingFirstPath = readingPaths;
     const attached = arg.match(/^(?:--output=|-o=?)(.*)$/);
     return attached?.[1] ? `--output=${path.resolve(attached[1])}` : arg;
   });

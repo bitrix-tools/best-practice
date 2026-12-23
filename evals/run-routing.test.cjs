@@ -33,7 +33,8 @@ const outputDir = realpathSync(ROUTING_TEST_CWD);
 assert.deepEqual(process.argv.slice(2), [
   'eval', '-c', ROUTING_CONFIG, '--no-cache',
   '--output', path.join(outputDir, 'first.json'), path.join(outputDir, 'second.yaml'),
-  '-o', path.join(outputDir, 'short.json'),
+  '--output', path.join(outputDir, '-report.json'), path.join(outputDir, 'another.json'),
+  '-o', path.join(outputDir, '-short.json'),
   '--output=' + path.join(outputDir, 'long-equals.json'),
   '--output=' + path.join(outputDir, 'short-equals.json'),
   '--filter-pattern', '^core-loader$',
@@ -73,7 +74,8 @@ test('isolates checkout skills, links file auth and cleans up the workspace', (t
   };
   const run = () => spawnSync(process.execPath, [
     path.join(__dirname, 'run-routing.cjs'),
-    '--output', 'first.json', 'second.yaml', '-o', 'short.json',
+    '--output', 'first.json', 'second.yaml',
+    '--output', '-report.json', 'another.json', '-o', '-short.json',
     '--output=long-equals.json', '-o=short-equals.json', '--filter-pattern', '^core-loader$',
   ], { cwd, env, encoding: 'utf8' });
   const result = run();
