@@ -6,7 +6,7 @@
   },
   "scripts": {
     "eval:routing": "node evals/check-coverage.cjs && promptfoo eval -c evals/promptfooconfig.yaml --no-cache",
-    "test:routing": "node --test evals/read-trace.test.cjs"
+    "test:routing": "node --test evals/*.test.cjs"
   },
   "devDependencies": {
     "promptfoo": "^0.128.0",
