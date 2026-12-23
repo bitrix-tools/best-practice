@@ -4,6 +4,23 @@ const { homedir, tmpdir } = require('node:os');
 const path = require('node:path');
 const { readSkills } = require('./rules.cjs');
 
+function resolveOutputPaths(args) {
+  let readingPaths = false;
+  let literal = false;
+  return args.map((arg) => {
+    if (literal || arg === '--') {
+      literal = true;
+      return arg;
+    }
+    if (readingPaths && !arg.startsWith('-')) {
+      return path.resolve(arg);
+    }
+    readingPaths = arg === '--output' || arg === '-o';
+    const attached = arg.match(/^(?:--output=|-o=?)(.*)$/);
+    return attached?.[1] ? `--output=${path.resolve(attached[1])}` : arg;
+  });
+}
+
 const profile = path.resolve(process.env.CODEX_HOME || path.join(homedir(), '.codex'));
 const auth = path.join(profile, 'auth.json');
 if (!statSync(auth, { throwIfNoEntry: false })?.isFile()) {
@@ -36,8 +53,8 @@ if (!statSync(auth, { throwIfNoEntry: false })?.isFile()) {
     delete env.OPENAI_API_KEY;
     delete env.CODEX_API_KEY;
     const result = spawnSync('promptfoo', [
-      'eval', '-c', config, '--no-cache', ...process.argv.slice(2),
-    ], { stdio: 'inherit', env });
+      'eval', '-c', config, '--no-cache', ...resolveOutputPaths(process.argv.slice(2)),
+    ], { cwd: workspace, stdio: 'inherit', env });
     if (result.error) {
       throw result.error;
     }

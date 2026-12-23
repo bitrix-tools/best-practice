@@ -8,10 +8,15 @@ const { parse } = require('yaml');
 
 const fakePromptfoo = `#!/usr/bin/env node
 const assert = require('node:assert/strict');
-const { existsSync, readFileSync, readlinkSync } = require('node:fs');
+const { existsSync, readFileSync, readlinkSync, realpathSync } = require('node:fs');
 const path = require('node:path');
 
-const { ROUTING_HOME, ROUTING_CODEX_HOME, ROUTING_WORKSPACE, ROUTING_TEST_PROFILE } = process.env;
+const {
+  ROUTING_CONFIG, ROUTING_HOME, ROUTING_CODEX_HOME, ROUTING_WORKSPACE, ROUTING_TEST_PROFILE,
+  ROUTING_TEST_CWD,
+} = process.env;
+assert.equal(process.cwd(), realpathSync(ROUTING_WORKSPACE));
+assert.ok(!existsSync('.codex/config.toml'));
 assert.equal(process.env.OPENAI_API_KEY, undefined);
 assert.equal(process.env.CODEX_API_KEY, undefined);
 assert.ok(!existsSync(path.join(ROUTING_HOME, '.agents', 'skills')));
@@ -22,9 +27,17 @@ for (const file of ['auth.json', 'auth.lock']) {
 const local = '.agents/skills/bitrix-best-practice-core/SKILL.md';
 assert.equal(
   readFileSync(path.join(ROUTING_WORKSPACE, local), 'utf8'),
-  readFileSync('skills/bitrix-best-practice-core/SKILL.md', 'utf8'),
+  readFileSync(path.resolve(path.dirname(ROUTING_CONFIG), '../skills/bitrix-best-practice-core/SKILL.md'), 'utf8'),
 );
-assert.deepEqual(process.argv.slice(-2), ['--filter-pattern', '^core-loader$']);
+const outputDir = realpathSync(ROUTING_TEST_CWD);
+assert.deepEqual(process.argv.slice(2), [
+  'eval', '-c', ROUTING_CONFIG, '--no-cache',
+  '--output', path.join(outputDir, 'first.json'), path.join(outputDir, 'second.yaml'),
+  '-o', path.join(outputDir, 'short.json'),
+  '--output=' + path.join(outputDir, 'long-equals.json'),
+  '--output=' + path.join(outputDir, 'short-equals.json'),
+  '--filter-pattern', '^core-loader$',
+]);
 console.log(ROUTING_WORKSPACE);
 `;
 
@@ -34,6 +47,9 @@ test('isolates checkout skills, links file auth and cleans up the workspace', (t
   const home = path.join(root, 'home');
   const profile = path.join(root, 'profile');
   const bin = path.join(root, 'bin');
+  const cwd = path.join(root, 'checkout');
+  mkdirSync(path.join(cwd, '.codex'), { recursive: true });
+  writeFileSync(path.join(cwd, '.codex', 'config.toml'), 'fixture = true\n');
   const skillName = 'bitrix-best-practice-core';
   for (const directory of [path.join(home, '.agents', 'skills'), path.join(profile, 'skills')]) {
     const duplicate = path.join(directory, skillName);
@@ -53,10 +69,13 @@ test('isolates checkout skills, links file auth and cleans up the workspace', (t
     OPENAI_API_KEY: 'test-fixture',
     CODEX_API_KEY: 'test-fixture',
     ROUTING_TEST_PROFILE: profile,
+    ROUTING_TEST_CWD: cwd,
   };
   const run = () => spawnSync(process.execPath, [
-    path.join(__dirname, 'run-routing.cjs'), '--filter-pattern', '^core-loader$',
-  ], { env, encoding: 'utf8' });
+    path.join(__dirname, 'run-routing.cjs'),
+    '--output', 'first.json', 'second.yaml', '-o', 'short.json',
+    '--output=long-equals.json', '-o=short-equals.json', '--filter-pattern', '^core-loader$',
+  ], { cwd, env, encoding: 'utf8' });
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /bitrix-routing-/);
