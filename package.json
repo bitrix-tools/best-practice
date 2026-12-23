@@ -5,8 +5,7 @@
     "node": "^22.22.2 || ^24.15.0 || >=26"
   },
   "scripts": {
-    "eval:routing": "node evals/check-coverage.cjs && node evals/run-routing.cjs",
-    "test:routing": "node --test evals/*.test.cjs"
+    "eval:routing": "node evals/check-coverage.cjs && node evals/run-routing.cjs"
   },
   "devDependencies": {
     "promptfoo": "^0.128.0",

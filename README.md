@@ -71,7 +71,6 @@ npx skills add bitrix-tools/best-practice --agent cursor
 
 ```bash
 npm ci
-npm run test:routing
 npm run eval:routing
 ```
 
