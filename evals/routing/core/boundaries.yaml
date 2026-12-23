@@ -1,8 +1,8 @@
 - description: core-request-response
   vars:
     task: >-
-      В обычном PHP-обработчике модуля Битрикса нужно прочитать JSON-тело HTTP-запроса штатным API, а
-      затем вернуть HTTP 201 с JSON-ответом. Как сделать оба шага?
+      Прочитай JSON из тела HTTP-запроса в обычном PHP-обработчике и верни JSON-ответ со статусом
+      201 через штатный API.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -15,8 +15,8 @@
 - description: core-action-validation
   vars:
     task: >-
-      Дорабатываем Engine Controller Битрикса. Для action сохранения нужны prefilters на POST и
-      проверка полей входного DTO через штатные атрибуты. Как это оформить?
+      Добавь к action сохранения в Engine Controller предфильтр на POST и проверку полей входного
+      DTO через штатные атрибуты.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -29,8 +29,8 @@
 - description: core-cache-storage
   vars:
     task: >-
-      В Битриксе нужно хранить две вещи: прогресс многошагового импорта, который нельзя терять до его
-      окончания, и вычисляемую сводку, которую можно пересчитать. Как выбрать механизм для каждой?
+      Сохраняй прогресс многошагового импорта до его завершения, а вычисляемую сводку кешируй
+      отдельно. При потере сводки её можно пересчитать.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
