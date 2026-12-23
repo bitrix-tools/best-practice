@@ -42,7 +42,7 @@ module.exports = class CodexProvider {
           symlink(authFile, path.join(codexHome, 'auth.json')),
           symlink(path.join(userCodexHome, 'auth.lock'), path.join(codexHome, 'auth.lock')),
         ]);
-      } else if (!process.env.OPENAI_API_KEY) {
+      } else {
         throw new Error('Включи файловое хранилище авторизации Codex CLI и выполни codex login.');
       }
       await Promise.all(this.skills.map(({ name, directory }) => (

@@ -11,17 +11,13 @@ const { existsSync, readFileSync, readlinkSync } = require('node:fs');
 const path = require('node:path');
 
 const cwd = process.cwd();
-const { HOME, CODEX_HOME, ROUTING_TEST_PROFILE, OPENAI_API_KEY } = process.env;
+const { HOME, CODEX_HOME, ROUTING_TEST_PROFILE } = process.env;
 assert.ok(path.relative(cwd, HOME).startsWith('..'));
 assert.ok(path.relative(cwd, CODEX_HOME).startsWith('..'));
 assert.ok(!existsSync(path.join(HOME, '.agents', 'skills')));
 assert.ok(!existsSync(path.join(CODEX_HOME, 'skills')));
-if (OPENAI_API_KEY) {
-  assert.ok(!existsSync(path.join(CODEX_HOME, 'auth.json')));
-} else {
-  for (const file of ['auth.json', 'auth.lock']) {
-    assert.equal(readlinkSync(path.join(CODEX_HOME, file)), path.join(ROUTING_TEST_PROFILE, file));
-  }
+for (const file of ['auth.json', 'auth.lock']) {
+  assert.equal(readlinkSync(path.join(CODEX_HOME, file)), path.join(ROUTING_TEST_PROFILE, file));
 }
 const file = '.agents/skills/bitrix-best-practice-core/rules/loader.md';
 const item = {
@@ -35,7 +31,7 @@ console.log(JSON.stringify({ type: 'item.completed', item }));
 console.log(JSON.stringify({ type: 'turn.completed' }));
 `;
 
-test('Codex sees only the checkout skills and can use existing file auth or an API key', async () => {
+test('Codex sees only the checkout skills and requires an existing auth file', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'bitrix-routing-test-'));
   const originalEnv = process.env;
   try {
@@ -67,9 +63,8 @@ test('Codex sees only the checkout skills and can use existing file auth or an A
     const expected = { output: { readFiles: ['skills/bitrix-best-practice-core/rules/loader.md'] } };
     assert.deepEqual(await provider.callApi('file auth'), expected);
     await rm(auth);
-    assert.match((await provider.callApi('missing auth')).error, /codex login/);
     process.env.OPENAI_API_KEY = 'test-fixture';
-    assert.deepEqual(await provider.callApi('API key'), expected);
+    assert.match((await provider.callApi('missing auth')).error, /codex login/);
   } finally {
     process.env = originalEnv;
     await rm(root, { recursive: true, force: true });

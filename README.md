@@ -67,7 +67,7 @@ npx skills add bitrix-tools/best-practice --agent cursor
 
 ## Проверка маршрутизации скиллов
 
-Нужны Node.js 22.22.2 из ветки 22 LTS и установленный `codex` в `PATH`. Для входа через ChatGPT выполни `codex login` с файловым хранилищем авторизации CLI (`cli_auth_credentials_store = "file"`). Если используешь системную связку ключей, перед прогоном переключись на файловое хранилище или задай `OPENAI_API_KEY`.
+Нужны Node.js 22.22.2 из ветки 22 LTS и установленный `codex` в `PATH`. Для входа через ChatGPT выполни `codex login` с файловым хранилищем авторизации CLI (`cli_auth_credentials_store = "file"`).
 
 ```bash
 npm ci
