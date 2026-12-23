@@ -67,7 +67,7 @@ npx skills add bitrix-tools/best-practice --agent cursor
 
 ## Проверка маршрутизации скиллов
 
-Нужны Node.js 22.22.2 из ветки 22 LTS и установленный `codex` в `PATH`. Для входа через ChatGPT выполни `codex login` с файловым хранилищем авторизации CLI (`cli_auth_credentials_store = "file"`).
+Нужны POSIX-совместимая среда с `/bin/sh`, Node.js 22.22.2 из ветки 22 LTS и установленный `codex` в `PATH`. Для входа через ChatGPT выполни `codex login` с файловым хранилищем авторизации CLI (`cli_auth_credentials_store = "file"`).
 
 ```bash
 npm ci
@@ -75,7 +75,7 @@ npm run test:routing
 npm run eval:routing
 ```
 
-Для прогона одного сценария используй его `description`. Результаты всего прогона можно сохранить флагом `--output`.
+Для прогона одного сценария используй его `description`. Результаты всего прогона можно сохранить флагом `--output`. Promptfoo отсчитывает относительные пути от каталога запуска.
 
 ```bash
 npm run eval:routing -- --filter-pattern '^core-loader$'

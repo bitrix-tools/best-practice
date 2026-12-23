@@ -7,10 +7,12 @@ providers:
       OPENAI_API_KEY: ""
       CODEX_API_KEY: ""
     config:
+      codex_path_override: "{{env.ROUTING_CODEX_LAUNCHER}}"
       working_dir: "{{env.ROUTING_WORKSPACE}}"
       cli_env:
         HOME: "{{env.ROUTING_HOME}}"
         CODEX_HOME: "{{env.ROUTING_CODEX_HOME}}"
+        ROUTING_WORKSPACE: "{{env.ROUTING_WORKSPACE}}"
       cli_config:
         cli_auth_credentials_store: file
         forced_login_method: chatgpt

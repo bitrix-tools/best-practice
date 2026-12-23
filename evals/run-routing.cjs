@@ -1,31 +1,8 @@
 const { spawnSync } = require('node:child_process');
-const { cpSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync } = require('node:fs');
+const { cpSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } = require('node:fs');
 const { homedir, tmpdir } = require('node:os');
 const path = require('node:path');
 const { readSkills } = require('./rules.cjs');
-
-function resolveOutputPaths(args) {
-  let readingPaths = false;
-  let awaitingFirstPath = false;
-  let literal = false;
-  return args.map((arg) => {
-    if (awaitingFirstPath) {
-      awaitingFirstPath = false;
-      return path.resolve(arg);
-    }
-    if (literal || arg === '--') {
-      literal = true;
-      return arg;
-    }
-    if (readingPaths && !arg.startsWith('-')) {
-      return path.resolve(arg);
-    }
-    readingPaths = arg === '--output' || arg === '-o';
-    awaitingFirstPath = readingPaths;
-    const attached = arg.match(/^(?:--output=|-o=?)(.*)$/);
-    return attached?.[1] ? `--output=${path.resolve(attached[1])}` : arg;
-  });
-}
 
 const profile = path.resolve(process.env.CODEX_HOME || path.join(homedir(), '.codex'));
 const auth = path.join(profile, 'auth.json');
@@ -33,7 +10,7 @@ if (!statSync(auth, { throwIfNoEntry: false })?.isFile()) {
   console.error('Включи файловое хранилище авторизации Codex CLI и выполни codex login.');
   process.exitCode = 1;
 } else {
-  const root = mkdtempSync(path.join(tmpdir(), 'bitrix-routing-'));
+  const root = mkdtempSync(path.resolve(tmpdir(), 'bitrix-routing-'));
   try {
     const home = path.join(root, 'home');
     const codexHome = path.join(home, '.codex');
@@ -48,19 +25,28 @@ if (!statSync(auth, { throwIfNoEntry: false })?.isFile()) {
     for (const { name, directory } of readSkills()) {
       cpSync(directory, path.join(skills, name), { recursive: true });
     }
+    const codexLauncher = path.join(root, 'launch-codex');
+    writeFileSync(codexLauncher, `#!/bin/sh
+case "$ROUTING_WORKSPACE" in
+  /*) cd "$ROUTING_WORKSPACE" || exit 1 ;;
+  *) exit 1 ;;
+esac
+exec codex "$@"
+`, { mode: 0o700 });
     const config = path.join(__dirname, 'promptfooconfig.yaml');
     const env = {
       ...process.env,
       ROUTING_CONFIG: config,
       ROUTING_HOME: home,
       ROUTING_CODEX_HOME: codexHome,
+      ROUTING_CODEX_LAUNCHER: codexLauncher,
       ROUTING_WORKSPACE: workspace,
     };
     delete env.OPENAI_API_KEY;
     delete env.CODEX_API_KEY;
     const result = spawnSync('promptfoo', [
-      'eval', '-c', config, '--no-cache', ...resolveOutputPaths(process.argv.slice(2)),
-    ], { cwd: workspace, stdio: 'inherit', env });
+      'eval', '-c', config, '--no-cache', ...process.argv.slice(2),
+    ], { stdio: 'inherit', env });
     if (result.error) {
       throw result.error;
     }
