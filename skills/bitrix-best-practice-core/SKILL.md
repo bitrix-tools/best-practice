@@ -1,6 +1,6 @@
 ---
 name: bitrix-best-practice-core
-description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitrix24, including controllers, HTTP requests and responses, JSON payloads, routing, module loading, geolocation, URLs, outbound HTTP integrations, JWT, dates and time, configuration, logging, UUID generation, validation, dependency injection, persistent storage, caching, events, error handling, and operation results. Guides selection of Bitrix APIs and framework patterns.
+description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitrix24, including controllers, class-based components (CBitrixComponent), HTTP requests and responses, JSON payloads, routing, module loading, geolocation, URLs, outbound HTTP integrations, JWT, dates and time, configuration, logging, UUID generation, validation, dependency injection, persistent storage, caching, events, error handling, and operation results. Guides selection of Bitrix APIs and framework patterns.
 ---
 
 # Bitrix Core Best Practice
@@ -34,6 +34,16 @@ description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitr
 - класс, наследующий `Bitrix\Main\Engine\Controller` или его наследника;
 - любой `*Action()`-метод;
 - filters, attributes, prefilters и ответы Engine Controller.
+
+### Когда читать component.md
+
+Читай [component.md](rules/component.md), если задача затрагивает хотя бы одну из этих областей:
+
+- `class.php` компонента, класс на `\CBitrixComponent` или выбор между `class.php` и procedural `component.php`;
+- `onPrepareComponentParams()`, `executeComponent()`, `listKeysSignedParameters()` или `includeComponentTemplate()`;
+- result cache компонента: `startResultCache()`, `abortResultCache()`, `setResultCacheKeys()`, `component_epilog.php`;
+- AJAX компонента через `Bitrix\Main\Engine\Contract\Controllerable`, `configureActions()` и `*Action()` на классе компонента;
+- разделение логики между `class.php` и `template.php`, экранирование вывода в шаблоне.
 
 ### Когда читать error.md
 

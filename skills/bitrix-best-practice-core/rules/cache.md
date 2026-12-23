@@ -47,6 +47,7 @@
 - `rules/option.md` — для постоянной конфигурации модуля или портала, где данные не являются derived cache.
 - `rules/service-locator.md` — для общего выбора между `ServiceLocator`, autowiring и ручным созданием dependency.
 - `rules/response.md` — для HTTP/browser cache и response-level cache headers.
+- `rules/component.md` — для component result cache (`startResultCache()`, `abortResultCache()`, `setResultCacheKeys()`) и tagged cache внутри lifecycle `\CBitrixComponent`.
 
 ## Example 1
 
