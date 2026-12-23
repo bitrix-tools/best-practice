@@ -3,8 +3,7 @@ const path = require('node:path');
 
 const checkout = path.join(__dirname, '..');
 
-function readSkills() {
-  const skills = path.join(checkout, 'skills');
+function readSkills(skills = path.join(checkout, 'skills')) {
   return readdirSync(skills, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map(({ name }) => {
@@ -20,4 +19,48 @@ function readSkills() {
     });
 }
 
-module.exports = { readSkills };
+function normalize(line) {
+  return line
+    // Allow numbered lines and matches prefixed by rg/grep.
+    .replace(/^(?:[^:]*\.md[:-])?(?:\d+[:-])/, '')
+    .replace(/^(?:\S+\.md:)/, '')
+    .trim()
+    .replace(/^\d+\t/, '')
+    .trim();
+}
+
+function readObservedFiles(cwd, items) {
+  const lines = new Map();
+  for (const { name, index, rules } of readSkills(path.join(cwd, '.agents', 'skills'))) {
+    const skill = { file: `skills/${name}/SKILL.md`, content: index };
+    for (const { file, content } of [skill, ...rules]) {
+      for (const line of content.split('\n').map(normalize)) {
+        // A line shared by multiple files cannot identify which one was read.
+        if (line.length >= 24 && !line.startsWith('#') && !line.startsWith('`')) {
+          lines.set(line, !lines.has(line) || lines.get(line) === file ? file : null);
+        }
+      }
+    }
+  }
+
+  const read = new Set();
+  for (const item of items) {
+    if (
+      item.type !== 'commandExecution'
+      || item.status !== 'completed'
+      || item.exitCode !== 0
+      || typeof item.aggregatedOutput !== 'string'
+    ) {
+      continue;
+    }
+    for (const line of item.aggregatedOutput.split('\n').map(normalize)) {
+      const file = lines.get(line);
+      if (file && !item.command?.includes(line)) {
+        read.add(file);
+      }
+    }
+  }
+  return read;
+}
+
+module.exports = { readObservedFiles, readSkills };

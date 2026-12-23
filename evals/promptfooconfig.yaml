@@ -2,11 +2,46 @@ description: Bitrix Best Practice skill routing
 prompts:
   - "{{task}}"
 providers:
-  - file://./codex-provider.cjs
+  - id: openai:codex-app-server
+    env:
+      OPENAI_API_KEY: ""
+      CODEX_API_KEY: ""
+    config:
+      working_dir: "{{env.ROUTING_WORKSPACE}}"
+      cli_env:
+        HOME: "{{env.ROUTING_HOME}}"
+        CODEX_HOME: "{{env.ROUTING_CODEX_HOME}}"
+      cli_config:
+        cli_auth_credentials_store: file
+        forced_login_method: chatgpt
+        features:
+          plugins: false
+          hooks: false
+      skip_git_repo_check: true
+      sandbox_mode: read-only
+      approval_policy: never
+      ephemeral: true
+      persist_threads: false
+      turn_timeout_ms: 180000
 defaultTest:
   assert:
     - type: javascript
-      value: file://./assert-routing.cjs
+      value: |
+        const { cwd, items } = context.providerResponse.metadata.codexAppServer;
+        const { createRequire } = process.getBuiltinModule('node:module');
+        const { readObservedFiles } = createRequire(process.env.ROUTING_CONFIG)('./rules.cjs');
+        const read = readObservedFiles(cwd, items);
+        const { required, forbidden } = context.test.metadata;
+        const missing = required.filter((file) => !read.has(file));
+        const unexpected = forbidden === '*' ? [...read] : forbidden.filter((file) => read.has(file));
+        const reasons = [];
+        if (missing.length) reasons.push(`Не прочитаны обязательные правила: ${missing.join(', ')}`);
+        if (unexpected.length) reasons.push(`Прочитаны запрещённые правила: ${unexpected.join(', ')}`);
+        return {
+          pass: reasons.length === 0,
+          score: Number(reasons.length === 0),
+          reason: reasons.join('. ') || 'Маршрутизация соответствует сценарию',
+        };
 tests:
   - file://./routing/core/*.yaml
   - file://./routing/sql/*.yaml
