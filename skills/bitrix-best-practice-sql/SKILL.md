@@ -1,6 +1,6 @@
 ---
 name: bitrix-best-practice-sql
-description: Use for Bitrix SQL and ORM patterns raw SQL or Connection queries, DataManager maps or field definitions, Objectify objects or collections, ORM queries or filters, ORM writes or batch persistence. Use when designing, reviewing, or implementing DB reads, writes, schema, or data access code.
+description: Use for Bitrix SQL and ORM patterns raw SQL or Connection queries, DataManager maps or field definitions, Objectify objects or collections, ORM queries or filters, ORM writes or batch persistence, highload HighloadBlockTable compileEntity HL-блоки UF_. Use when designing, reviewing, or implementing DB reads, writes, schema, or data access code.
 ---
 
 # Bitrix Best Practice SQL
@@ -74,6 +74,16 @@ description: Use for Bitrix SQL and ORM patterns raw SQL or Connection queries, 
 - выбор между обычной ORM-записью, batch-операцией, merge/upsert и delete-by-filter;
 - события ORM при записи, `ignoreEvents`, cache cleanup и caveats batch persistence;
 - массовая запись или обновление нескольких строк через ORM lifecycle.
+
+### Когда читать orm-highloadblock.md
+
+Читай [orm-highloadblock.md](rules/orm-highloadblock.md), если задача затрагивает хотя бы одну из этих областей:
+
+- модуль `highloadblock`, Highload-блоки, HL-блоки или `Bitrix\Highloadblock\HighloadBlockTable`;
+- `HighloadBlockTable::compileEntity()`, `getDataClass()`, lookup по `NAME` / `TABLE_NAME` или отказ от hardcoded `ID`;
+- CRUD элементов HL через скомпилированный `DataManager`, `UF_*` поля и multiple UF;
+- кеш metadata/выборки HL (`cache` / `ttl` / `cache_joins`) или запрет raw SQL по таблицам HL;
+- события HL при записи (`OnBeforeAdd` / `OnAfterAdd`) и риск дублирования строк при фильтре/join по multiple UF.
 
 ### Когда читать transactions.md
 
