@@ -33,6 +33,7 @@
 ## Related Rules
 
 - `rules/option.md` — для постоянной конфигурации модуля или портала через `Bitrix\Main\Config\Option`, `default_option.php` и site-specific options.
+- `rules/agent.md` — для агентов Битрикс и фоновых задач, где progress/checkpoint между запусками хранится как runtime-state, а не как расписание.
 
 ## Example 1
 

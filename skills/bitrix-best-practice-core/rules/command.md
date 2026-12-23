@@ -5,6 +5,7 @@
 - Этот файл покрывает `Bitrix\Main\Command\CommandInterface`, `AbstractCommand`, `CommandValidationException` и `CommandException` из `main/lib/Command/`.
 - Команда оформляет одну прикладную операцию с явными входными данными и результатом. Используй её, когда операции нужен отдельный вызываемый контракт; не выделяй команду для каждого вспомогательного метода. Границы доменов и устройство application layer определяй по соглашениям модуля.
 - Это не CLI-команды из `Bitrix\Main\Cli\Command`: `CommandInterface` задаёт только `run(): Result`, без регистрации, очереди или command bus.
+- Расписание, агенты Битрикс, `addBackgroundJob` и выбор отложенного запуска описывает [agent.md](agent.md); команда остаётся вызываемым контрактом операции, который агент или job могут вызвать.
 - За выбором validation attributes переходи в [validation.md](validation.md), за payload результата — в [result.md](result.md), за контрактом ошибок — в [error.md](error.md). HTTP-адаптацию описывает [controller.md](controller.md).
 
 ## Rules

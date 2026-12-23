@@ -1,6 +1,6 @@
 ---
 name: bitrix-best-practice-core
-description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitrix24, including controllers, HTTP requests and responses, JSON payloads, routing, module loading, geolocation, URLs, outbound HTTP integrations, JWT, dates and time, configuration, logging, UUID generation, validation, dependency injection, persistent storage, caching, events, error handling, and operation results. Guides selection of Bitrix APIs and framework patterns.
+description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitrix24, including controllers, HTTP requests and responses, JSON payloads, routing, module loading, geolocation, URLs, outbound HTTP integrations, JWT, dates and time, configuration, logging, UUID generation, validation, dependency injection, persistent storage, caching, events, agents and background jobs, error handling, and operation results. Guides selection of Bitrix APIs and framework patterns.
 ---
 
 # Bitrix Core Best Practice
@@ -17,6 +17,16 @@ description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitr
 ## Выбор rule-файла
 
 <!-- rules-dictionary:start -->
+
+### Когда читать agent.md
+
+Читай [agent.md](rules/agent.md), если задача затрагивает хотя бы одну из этих областей:
+
+- `CAgent`, `AddAgent()`, `GetList()`, `RemoveAgent()`, `Update()` или функцию/класс агента Битрикс;
+- периодический или непериодический запуск по расписанию, интервал, `next_exec`, `$pPERIOD` или контракт return-строки агента;
+- запуск агентов на хитах и через cron (`agents_use_crontab`, `check_agents`, `cron_events.php`, `BX_CRONTAB`);
+- `Application::addBackgroundJob()` или выбор между агентом, фоновой задачей запроса, CLI/cron и очередью сообщений;
+- регистрацию и снятие агентов при установке или удалении модуля, батчи, checkpoint и защиту от overlapping run.
 
 ### Когда читать command.md
 
