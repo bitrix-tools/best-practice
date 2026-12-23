@@ -1,0 +1,27 @@
+- description: sql-write-transaction
+  vars:
+    task: >-
+      При импорте в Битриксе один DataManager пачками записывает товары, другой пачками добавляет
+      соответствия. Как сделать, чтобы при ошибке второй записи первая тоже откатилась?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-sql/SKILL.md
+      - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md
+      - skills/bitrix-best-practice-sql/rules/transactions.md
+    forbidden:
+      - skills/bitrix-best-practice-sql/rules/orm-datamanager-map.md
+      - skills/bitrix-best-practice-sql/rules/orm-query-filter.md
+
+- description: sql-read-objectify
+  vars:
+    task: >-
+      В модуле Битрикса надо получить ORM-коллекцию по фильтру активных записей, а потом в памяти
+      проверить, загружено ли поле у найденного объекта. Какие API применять на каждом шаге?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-sql/SKILL.md
+      - skills/bitrix-best-practice-sql/rules/orm-query-filter.md
+      - skills/bitrix-best-practice-sql/rules/orm-objectify.md
+    forbidden:
+      - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md
+      - skills/bitrix-best-practice-sql/rules/transactions.md

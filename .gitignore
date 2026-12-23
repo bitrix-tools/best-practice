@@ -17,3 +17,7 @@
 .anthropic
 .llama
 .palm
+
+# Local routing eval
+node_modules/
+.promptfoo/

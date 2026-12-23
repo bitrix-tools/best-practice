@@ -1,0 +1,15 @@
+{
+  "name": "best-practice",
+  "private": true,
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26"
+  },
+  "scripts": {
+    "eval:routing": "node evals/check-coverage.cjs && promptfoo eval -c evals/promptfooconfig.yaml --no-cache",
+    "test:routing": "node --test evals/read-trace.test.cjs"
+  },
+  "devDependencies": {
+    "promptfoo": "^0.128.0",
+    "yaml": "^2.9.1"
+  }
+}

@@ -1,0 +1,12 @@
+description: Bitrix Best Practice skill routing
+prompts:
+  - "{{task}}"
+providers:
+  - file://./codex-provider.cjs
+defaultTest:
+  assert:
+    - type: javascript
+      value: file://./assert-routing.cjs
+tests:
+  - file://./routing/core/*.yaml
+  - file://./routing/sql/*.yaml

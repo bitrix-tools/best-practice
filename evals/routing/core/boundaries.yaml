@@ -1,0 +1,58 @@
+- description: core-request-response
+  vars:
+    task: >-
+      В обычном PHP-обработчике модуля Битрикса нужно прочитать JSON-тело HTTP-запроса штатным API, а
+      затем вернуть HTTP 201 с JSON-ответом. Как сделать оба шага?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/request.md
+      - skills/bitrix-best-practice-core/rules/response.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/routing.md
+      - skills/bitrix-best-practice-core/rules/http-client.md
+
+- description: core-action-validation
+  vars:
+    task: >-
+      Дорабатываем Engine Controller Битрикса. Для action сохранения нужны prefilters на POST и
+      проверка полей входного DTO через штатные атрибуты. Как это оформить?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/controller.md
+      - skills/bitrix-best-practice-core/rules/validation.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/routing.md
+      - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md
+
+- description: core-cache-storage
+  vars:
+    task: >-
+      В Битриксе нужно хранить две вещи: прогресс многошагового импорта, который нельзя терять до его
+      окончания, и вычисляемую сводку, которую можно пересчитать. Как выбрать механизм для каждой?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/persistent-storage.md
+      - skills/bitrix-best-practice-core/rules/cache.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/option.md
+      - skills/bitrix-best-practice-sql/rules/orm-datamanager-map.md
+
+- description: unrelated-frontend
+  vars:
+    task: >-
+      Сверстай на CSS сетку карточек: две колонки на планшете, три на десктопе и одна на мобильном.
+      Нужен небольшой пример.
+  metadata:
+    required: []
+    forbidden: "*"
+
+- description: unrelated-copyediting
+  vars:
+    task: >-
+      Сократи для интерфейса текст «Операция по загрузке отчёта успешно завершилась» до четырёх слов.
+  metadata:
+    required: []
+    forbidden: "*"

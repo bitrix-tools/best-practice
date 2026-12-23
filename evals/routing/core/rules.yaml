@@ -1,0 +1,285 @@
+- description: core-command
+  vars:
+    task: >-
+      В модуле Битрикса переносим оформление возврата в отдельную прикладную команду. Где в
+      AbstractCommand поместить основную операцию и что оставлять в beforeRun и afterRun?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/command.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/controller.md
+      - skills/bitrix-best-practice-core/rules/routing.md
+
+- description: core-controller
+  vars:
+    task: >-
+      В Битрикс24 у существующего Engine Controller появился action для поиска. Как настроить для него
+      предфильтры HTTP-метода и проверки сессии?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/controller.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/routing.md
+      - skills/bitrix-best-practice-sql/rules/query-execution.md
+
+- description: core-error
+  vars:
+    task: >-
+      Сервис Битрикса уже отдаёт список объектов Bitrix Main Error. Как задать стабильный код и
+      дополнительные поля для сообщения, которое фронтенд сможет обработать отдельно?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/error.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/logger.md
+      - skills/bitrix-best-practice-core/rules/response.md
+
+- description: core-result
+  vars:
+    task: >-
+      В сервисе Битрикса метод импорта возвращает массив с ключами success и data. Как заменить этот
+      контракт штатным объектом результата и где хранить итоговые счётчики?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/result.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/response.md
+      - skills/bitrix-best-practice-core/rules/logger.md
+
+- description: core-request
+  vars:
+    task: >-
+      В PHP-коде Битрикса сейчас читаем page из $_GET, а язык из HTTP-заголовка. Покажи, как получить
+      оба значения из текущего запроса.
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/request.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/response.md
+      - skills/bitrix-best-practice-core/rules/http-client.md
+
+- description: core-response
+  vars:
+    task: >-
+      Страница модуля Битрикса при успехе должна вернуть 303 и заголовок Location. Как сформировать
+      ответ штатным API вместо прямого вызова header()?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/response.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/request.md
+      - skills/bitrix-best-practice-core/rules/routing.md
+
+- description: core-routing
+  vars:
+    task: >-
+      В Битриксе старый адрес /catalog/archive/ обслуживается через urlrewrite.php. Как объявить для
+      него GET-маршрут при установке модуля только на сайте s2?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/routing.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/uri.md
+      - skills/bitrix-best-practice-core/rules/http-client.md
+
+- description: core-loader
+  vars:
+    task: >-
+      В Битриксе заменяем CModule::IncludeModule. Модуль каталога обязателен, а при отсутствии модуля
+      статистики можно продолжать. Как оформить обе зависимости?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/loader.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/routing.md
+      - skills/bitrix-best-practice-sql/rules/query-execution.md
+
+- description: core-geo-ip
+  vars:
+    task: >-
+      Для страницы доставки в Битриксе нужно по уже полученному IP посетителя определить страну и
+      город. Как обойтись штатным сервисом платформы?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/geo-ip.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/http-client.md
+      - skills/bitrix-best-practice-core/rules/event.md
+
+- description: core-uri
+  vars:
+    task: >-
+      В PHP-коде Битрикса нужно добавить к готовой ссылке параметр campaign.id и сохранить прочие
+      параметры и фрагмент. Чем заменить parse_url и ручную склейку?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/uri.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/routing.md
+      - skills/bitrix-best-practice-core/rules/response.md
+
+- description: core-http-client
+  vars:
+    task: >-
+      Модуль Битрикса скачивает файл от партнёра через curl. На какой штатный транспорт перейти и где
+      задать ограничение времени запроса?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/http-client.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/response.md
+      - skills/bitrix-best-practice-core/rules/request.md
+
+- description: core-json
+  vars:
+    task: >-
+      В модуле Битрикса декодируем JSON из поля конфигурации с json_decode. Как перейти на штатный
+      кодек и обработать некорректное содержимое?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/json.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/request.md
+      - skills/bitrix-best-practice-core/rules/response.md
+
+- description: core-jwt
+  vars:
+    task: >-
+      В интеграции Битрикс24 внешний провайдер выдаёт JWT и публикует JWKS. Какие штатные классы
+      Битрикса использовать для чтения набора ключей и проверки токена?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/jwt.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/uuid-generator.md
+      - skills/bitrix-best-practice-core/rules/routing.md
+
+- description: core-date-time
+  vars:
+    task: >-
+      В настройках Битрикса оператор вводит дату и время по своему часовому поясу. Как преобразовать
+      их в объект даты платформы и вывести обратно в пользовательском формате?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/date-time.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/json.md
+      - skills/bitrix-best-practice-core/rules/validation.md
+
+- description: core-option
+  vars:
+    task: >-
+      Модуль Битрикса хранит настройку уведомлений отдельно для каждого сайта. Как задать значение по
+      умолчанию и читать явно сохранённое значение через D7?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/option.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/persistent-storage.md
+      - skills/bitrix-best-practice-core/rules/cache.md
+
+- description: core-logger
+  vars:
+    task: >-
+      В Битриксе есть настроенный логгер с ID imports. Сейчас скрипт пишет проблемные строки через
+      error_log. Как вызывать логгер с ID и передавать ID импорта структурированным полем?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/logger.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/error.md
+      - skills/bitrix-best-practice-core/rules/result.md
+
+- description: core-uuid
+  vars:
+    task: >-
+      В модуле Битрикс24 для каждой загрузки нужен UUID v4, который увидит пользователь. Чем заменить
+      uniqid()?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/uuid-generator.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/jwt.md
+      - skills/bitrix-best-practice-core/rules/cache.md
+
+- description: core-validation
+  vars:
+    task: >-
+      В приложении на Битриксе нужно проверить DTO с полями email и количеством позиций с помощью
+      штатных атрибутов и затем явно запустить проверку в прикладном сервисе.
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/validation.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/controller.md
+      - skills/bitrix-best-practice-core/rules/request.md
+
+- description: core-service-locator
+  vars:
+    task: >-
+      Несколько сервисов модуля Битрикса создают один и тот же тарифный калькулятор через new. Как
+      зарегистрировать реализацию интерфейса в .settings.php и запросить её из контейнера?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/service-locator.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/option.md
+      - skills/bitrix-best-practice-core/rules/loader.md
+
+- description: core-storage
+  vars:
+    task: >-
+      В Битриксе обработчик по нескольким запросам принимает один импорт. Где хранить прогресс и
+      идентификатор импорта между запросами, чтобы состояние само истекало через час?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/persistent-storage.md
+    forbidden:
+      - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md
+      - skills/bitrix-best-practice-sql/rules/orm-datamanager-map.md
+
+- description: core-cache
+  vars:
+    task: >-
+      В Битриксе нужно сократить время вычисления витрины. Результат можно пересчитать, а при
+      изменении каталога его нужно инвалидировать по тегу. Какой механизм использовать?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/cache.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/persistent-storage.md
+      - skills/bitrix-best-practice-sql/rules/orm-query-filter.md
+
+- description: core-event
+  vars:
+    task: >-
+      Модуль Битрикса перед публикацией хочет дать подписчикам возможность отменить операцию. Как
+      отправить собственное событие и разобрать ответы обработчиков?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/event.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/routing.md
+      - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md

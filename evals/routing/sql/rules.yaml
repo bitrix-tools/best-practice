@@ -1,0 +1,77 @@
+- description: sql-query-execution
+  vars:
+    task: >-
+      Модуль Битрикса выбирает одно значение через старый глобальный $DB. Как выполнить такой же
+      параметризованный SQL через D7 Connection?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-sql/SKILL.md
+      - skills/bitrix-best-practice-sql/rules/query-execution.md
+    forbidden:
+      - skills/bitrix-best-practice-sql/rules/orm-datamanager-map.md
+      - skills/bitrix-best-practice-sql/rules/transactions.md
+
+- description: sql-datamanager-map
+  vars:
+    task: >-
+      Для существующей таблицы модуля Битрикса нужно описать DataManager с целочисленным первичным
+      ключом, полем статуса с default и ссылкой на другую сущность. Как оформить getMap()?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-sql/SKILL.md
+      - skills/bitrix-best-practice-sql/rules/orm-datamanager-map.md
+    forbidden:
+      - skills/bitrix-best-practice-sql/rules/orm-query-filter.md
+      - skills/bitrix-best-practice-sql/rules/transactions.md
+
+- description: sql-objectify
+  vars:
+    task: >-
+      В Битриксе в памяти уже есть ORM-коллекция сущностей. Нужно найти в ней объект по первичному
+      ключу и проверить, менялось ли одно из загруженных полей. Как сделать это штатными методами?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-sql/SKILL.md
+      - skills/bitrix-best-practice-sql/rules/orm-objectify.md
+    forbidden:
+      - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md
+      - skills/bitrix-best-practice-sql/rules/query-execution.md
+
+- description: sql-query-filter
+  vars:
+    task: >-
+      В списке Битрикса выбираем заказы условием (статус новый ИЛИ ожидает) И сумма больше заданной.
+      Как построить вложенное условие в ORM и вернуть строки массивами?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-sql/SKILL.md
+      - skills/bitrix-best-practice-sql/rules/orm-query-filter.md
+    forbidden:
+      - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md
+      - skills/bitrix-best-practice-sql/rules/transactions.md
+
+- description: sql-persistence-write
+  vars:
+    task: >-
+      При импорте в Битриксе нужно пачками добавить строки через DataManager. Как выбрать метод
+      массовой записи и учесть, что подписчики ORM могут зависеть от событий записи?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-sql/SKILL.md
+      - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md
+    forbidden:
+      - skills/bitrix-best-practice-sql/rules/orm-query-filter.md
+      - skills/bitrix-best-practice-core/rules/event.md
+
+- description: sql-transactions
+  vars:
+    task: >-
+      В Битриксе две операции уже выполняются на одном соединении. Как оформить общую транзакцию с
+      откатом при исключении и что проверить, если общий метод уже вызван внутри транзакции?
+  metadata:
+    required:
+      - skills/bitrix-best-practice-sql/SKILL.md
+      - skills/bitrix-best-practice-sql/rules/transactions.md
+    forbidden:
+      - skills/bitrix-best-practice-sql/rules/orm-datamanager-map.md
+      - skills/bitrix-best-practice-sql/rules/orm-query-filter.md
