@@ -31,6 +31,7 @@
 - `rules/controller.md` - для controller lifecycle, filters и HTTP boundary вокруг JWT/JWK endpoint'ов.
 - `rules/request.md` - для выбора request API, если JWT/JWK/JOSE-данные приходят из query, header, cookie или JSON body.
 - `rules/persistent-storage.md` - если спор идет не о формате токена, а о хранении server-side token state, nonce, one-time key или TTL-состояния между запросами.
+- `rules/security.md` - для хранения секретов подписи и запрета хардкода credential-строк рядом с JWT codec.
 
 ## Example 1
 

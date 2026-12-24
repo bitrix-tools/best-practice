@@ -32,6 +32,7 @@
 ## Related Rules
 
 - `rules/persistent-storage.md` — для временного server-side state между запросами, который не должен становиться постоянной конфигурацией.
+- `rules/security.md` — для запрета хардкода секретов и выбора `.settings.php` / `Configuration` как credential store.
 
 ## Example 1
 

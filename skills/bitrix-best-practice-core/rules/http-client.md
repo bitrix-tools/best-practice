@@ -38,6 +38,7 @@
 
 - `rules/request.md` — для inbound request body, `php://input`, `JsonPayload` и чтения входящих данных текущего HTTP-запроса.
 - `rules/uri.md` — для разбора, изменения и сборки URL до того, как этот URL будет передан в `HttpClient`.
+- `rules/security.md` — для CSRF/прав вокруг download-по-URL, `CFile::MakeFileArray()` и соседних upload-границ; SSRF самого `HttpClient` остается в этом файле.
 
 ## Example 1
 
