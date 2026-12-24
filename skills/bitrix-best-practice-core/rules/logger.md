@@ -32,6 +32,7 @@
 ## Related Rules
 
 - `rules/option.md` — для общего выбора между `Option` и другими storage/config API; здесь `LoggerRegistry` рассматривается только как logging-specific toggle.
+- `rules/agent.md` — для логирования отказов агентов Битрикс и фоновых задач без «тихого» исчезновения работы.
 
 ## Example 1
 
