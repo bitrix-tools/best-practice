@@ -80,6 +80,12 @@ RULES_DICT_START = "<!-- rules-dictionary:start -->"
 RULES_DICT_END = "<!-- rules-dictionary:end -->"
 
 MD_LINK_RE = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
+# Reference-style: [text][label] or [text][] (label defaults to text).
+MD_REFLINK_RE = re.compile(r"\[([^\]]*)\]\[([^\]]*)\]")
+# Link definition: [label]: target (optional title ignored).
+MD_LINK_DEF_RE = re.compile(
+    r"(?m)^[ \t]*\[([^\]]+)\]:[ \t]*<?([^\s>]+)>?(?:[ \t]+(?:\"[^\"]*\"|'[^']*'|\([^\)]*\)))?[ \t]*$"
+)
 FENCE_RE = re.compile(r"```[\s\S]*?```")
 INLINE_CODE_RE = re.compile(r"`[^`]+`")
 HTML_COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
@@ -92,6 +98,7 @@ LAT_RE = re.compile(r"[A-Za-z]")
 DESCRIPTION_MULTILINE_RE = re.compile(
     r"(?m)^description:\s*[>|]"
 )
+DESCRIPTION_KEY_RE = re.compile(r"(?m)^description:[ \t]*(.*)$")
 FRONTMATTER_RE = re.compile(r"\A---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)", re.MULTILINE)
 SEMVER_RE = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
@@ -99,6 +106,11 @@ SEMVER_RE = re.compile(
     r"(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))"
     r"?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$"
 )
+# Shipped skill entrypoint or a rule file under skills/<name>/rules/.
+SHIPPED_SKILL_OR_RULE_RE = re.compile(
+    r"^skills/[^/]+/(?:SKILL\.md|rules/[^/]+\.md)$"
+)
+BUMP_RANK = {"none": 0, "patch": 1, "minor": 2, "major": 3}
 
 
 @dataclass
@@ -391,6 +403,31 @@ def load_yaml_module():
     return yaml
 
 
+def description_spans_multiple_source_lines(body: str) -> bool:
+    """True when description: continues on following indented source lines.
+
+    AGENTS.md requires writing description on one line. YAML plain scalars may
+    fold indented continuations into a single string without a newline in the
+    parsed value, so the parsed-string check alone is not enough.
+    """
+    lines = body.splitlines()
+    for index, line in enumerate(lines):
+        match = DESCRIPTION_KEY_RE.match(line)
+        if not match:
+            continue
+        if DESCRIPTION_MULTILINE_RE.match(line):
+            return True
+        for next_line in lines[index + 1 :]:
+            if not next_line.strip():
+                continue
+            # Indented non-empty line continues a plain/quoted scalar.
+            if next_line[0] in " \t":
+                return True
+            break
+        return False
+    return False
+
+
 def check_skill_frontmatter(report: Report) -> None:
     check = "frontmatter"
     yaml = load_yaml_module()
@@ -413,6 +450,13 @@ def check_skill_frontmatter(report: Report) -> None:
             report.error(
                 check,
                 "description: must be a single line (do not use description: > or |)",
+                rel(path),
+            )
+        elif description_spans_multiple_source_lines(body):
+            report.error(
+                check,
+                "description: must be written on one source line "
+                "(continuation lines are not allowed)",
                 rel(path),
             )
         try:
@@ -454,33 +498,92 @@ def is_external_link(target: str) -> bool:
     return bool(parsed.scheme)
 
 
+def iter_skill_link_files() -> list[Path]:
+    """SKILL.md and rules/*.md under skills/ and .agents/skills/."""
+    paths = list(iter_skill_md_files())
+    seen = {p.resolve() for p in paths}
+    for base in (ROOT / "skills", ROOT / ".agents" / "skills"):
+        if not base.is_dir():
+            continue
+        for skill_dir in sorted(p for p in base.iterdir() if p.is_dir()):
+            rules_dir = skill_dir / "rules"
+            if not rules_dir.is_dir():
+                continue
+            for rule in sorted(rules_dir.glob("*.md")):
+                resolved = rule.resolve()
+                if resolved not in seen:
+                    paths.append(rule)
+                    seen.add(resolved)
+    return paths
+
+
+def normalize_md_label(label: str) -> str:
+    return re.sub(r"\s+", " ", label.strip()).lower()
+
+
+def link_target_from_raw(raw_target: str) -> str:
+    raw_target = raw_target.strip()
+    if not raw_target:
+        return ""
+    # Split optional title: url "title"
+    return unquote(raw_target.split()[0].strip("<>"))
+
+
+def check_link_target(
+    report: Report, check: str, path: Path, display: str, target: str
+) -> None:
+    if is_external_link(target):
+        return
+    path_part = target.split("#", 1)[0]
+    if not path_part:
+        return
+    resolved = (path.parent / path_part).resolve()
+    if not resolved.exists():
+        report.error(check, f"broken relative link ({display})", rel(path))
+
+
 def check_relative_links(report: Report) -> None:
     check = "links"
-    for path in iter_skill_md_files():
+    for path in iter_skill_link_files():
         text = path.read_text(encoding="utf-8")
         # Ignore fenced code when extracting links (rare, but avoids false paths).
         scrubbed = FENCE_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+
+        definitions: dict[str, str] = {}
+        for match in MD_LINK_DEF_RE.finditer(scrubbed):
+            label = normalize_md_label(match.group(1))
+            definitions[label] = link_target_from_raw(match.group(2))
+
         for match in MD_LINK_RE.finditer(scrubbed):
-            raw_target = match.group(2).strip()
-            # Split optional title: url "title"
-            target = raw_target.split()[0].strip("<>") if raw_target else ""
-            target = unquote(target)
-            if is_external_link(target):
-                continue
-            path_part = target.split("#", 1)[0]
-            if not path_part:
-                continue
-            resolved = (path.parent / path_part).resolve()
-            if not resolved.exists():
+            target = link_target_from_raw(match.group(2))
+            check_link_target(report, check, path, match.group(0), target)
+
+        for match in MD_REFLINK_RE.finditer(scrubbed):
+            text_label, ref_label = match.group(1), match.group(2)
+            label = normalize_md_label(ref_label or text_label)
+            display = match.group(0)
+            if label not in definitions:
                 report.error(
                     check,
-                    f"broken relative link ({match.group(0)})",
+                    f"undefined reference-style link ({display})",
                     rel(path),
                 )
 
-    if not any(f.check == check for f in report.errors):
-        print(f"  OK  {check}: relative links in SKILL.md files resolve")
+        # Validate definition targets (covers used and unused reference defs).
+        for label, target in definitions.items():
+            check_link_target(
+                report,
+                check,
+                path,
+                f"[{label}]: {target}",
+                target,
+            )
 
+    if not any(f.check == check for f in report.errors):
+        print(
+            f"  OK  {check}: relative links in SKILL.md and rules/*.md resolve "
+            "(inline and reference-style)"
+        )
 
 def extract_rules_from_dictionary(skill_md: Path) -> set[str]:
     text = skill_md.read_text(encoding="utf-8")
@@ -662,10 +765,61 @@ def parse_semver(version: str) -> tuple[int, int, int] | None:
     return int(match.group(1)), int(match.group(2)), int(match.group(3))
 
 
+def classify_semver_bump(
+    base: tuple[int, int, int], head: tuple[int, int, int]
+) -> str:
+    if head[0] > base[0]:
+        return "major"
+    if head[0] == base[0] and head[1] > base[1]:
+        return "minor"
+    if head[0] == base[0] and head[1] == base[1] and head[2] > base[2]:
+        return "patch"
+    return "none"
+
+
+def is_shipped_skill_or_rule_path(path: str) -> bool:
+    return bool(SHIPPED_SKILL_OR_RULE_RE.match(path.replace("\\", "/")))
+
+
+def minimum_required_bump(status_lines: list[str]) -> str | None:
+    """Return minimum SemVer kind required by the diff, or None if no bump needed.
+
+    AGENTS.md: patch — fixes/clarifications; minor — new skills and rules;
+    major — incompatible changes (not inferred automatically).
+    """
+    required: str | None = None
+    for line in status_lines:
+        if not line.strip():
+            continue
+        # name-status: "M\tpath", "A\tpath", "R100\told\tnew", "C100\told\tnew"
+        parts = line.split("\t")
+        status = parts[0]
+        paths = parts[1:]
+        status_code = status[:1]
+        for path in paths:
+            if not path_requires_version_bump(path):
+                continue
+            required = "patch" if required is None else required
+            # Added / deleted / renamed skill entrypoints or rule files need minor+.
+            if status_code in {"A", "D", "R", "C"} and is_shipped_skill_or_rule_path(
+                path
+            ):
+                required = "minor"
+    return required
+
+
 def check_version_bump_for_diff(report: Report, base_ref: str | None) -> None:
     check = "version-bump"
+    in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
     if not base_ref:
-        print(f"  SKIP {check}: no base ref (set --base or GITHUB_BASE_SHA for PRs)")
+        message = (
+            "no base ref; cannot verify SemVer bump "
+            "(set --base, GITHUB_BASE_SHA, or GITHUB_EVENT_BEFORE)"
+        )
+        if in_actions:
+            report.error(check, message)
+        else:
+            print(f"  SKIP {check}: {message}")
         return
 
     # Resolve base SHA.
@@ -674,17 +828,43 @@ def check_version_bump_for_diff(report: Report, base_ref: str | None) -> None:
         # Try origin/base_ref
         resolved = run_git(["rev-parse", "--verify", f"origin/{base_ref}"])
     if resolved.returncode != 0:
-        report.warn(check, f"cannot resolve base ref {base_ref!r}; skipping")
+        report.error(
+            check,
+            f"cannot resolve base ref {base_ref!r}; cannot verify SemVer bump",
+        )
         return
     base_sha = resolved.stdout.strip()
 
-    changed = run_git(["diff", "--name-only", f"{base_sha}...HEAD"])
+    # Null SHA on first push of a branch — nothing to compare.
+    if base_sha == "0" * 40 or re.fullmatch(r"0+", base_sha):
+        report.error(
+            check,
+            f"base ref {base_ref!r} is a null SHA; cannot verify SemVer bump",
+        )
+        return
+
+    changed = run_git(["diff", "--name-status", f"{base_sha}...HEAD"])
     if changed.returncode != 0:
         report.error(check, f"git diff failed: {changed.stderr.strip()}")
         return
-    files = [line.strip() for line in changed.stdout.splitlines() if line.strip()]
-    needing = [f for f in files if path_requires_version_bump(f)]
-    if not needing:
+    status_lines = [line for line in changed.stdout.splitlines() if line.strip()]
+    required = minimum_required_bump(status_lines)
+    needing = []
+    for line in status_lines:
+        parts = line.split("\t")
+        for path in parts[1:]:
+            if path_requires_version_bump(path):
+                needing.append(path)
+    # Preserve order while uniquing.
+    seen: set[str] = set()
+    needing_unique: list[str] = []
+    for path in needing:
+        if path not in seen:
+            seen.add(path)
+            needing_unique.append(path)
+    needing = needing_unique
+
+    if required is None:
         print(
             f"  OK  {check}: no shipped-skill/plugin changes vs {base_ref}; bump not required"
         )
@@ -709,6 +889,7 @@ def check_version_bump_for_diff(report: Report, base_ref: str | None) -> None:
     }
 
     bumped = False
+    actual_kinds: list[str] = []
     for path in PLUGIN_MANIFESTS:
         key = str(path)
         head_v = head_versions.get(key)
@@ -716,7 +897,7 @@ def check_version_bump_for_diff(report: Report, base_ref: str | None) -> None:
         if head_v is None or base_v is None:
             report.error(
                 check,
-                f"cannot read version at base/HEAD for bump check",
+                "cannot read version at base/HEAD for bump check",
                 key,
             )
             continue
@@ -724,10 +905,28 @@ def check_version_bump_for_diff(report: Report, base_ref: str | None) -> None:
             bumped = True
             head_parts = parse_semver(head_v)
             base_parts = parse_semver(base_v)
-            if head_parts and base_parts and head_parts <= base_parts:
+            if head_parts is None or base_parts is None:
+                report.error(
+                    check,
+                    f"version is not SemVer ({base_v!r} -> {head_v!r})",
+                    key,
+                )
+                continue
+            kind = classify_semver_bump(base_parts, head_parts)
+            actual_kinds.append(kind)
+            if kind == "none" or head_parts <= base_parts:
                 report.error(
                     check,
                     f"version must increase when skills/plugin change "
+                    f"({base_v} -> {head_v})",
+                    key,
+                )
+            elif BUMP_RANK[kind] < BUMP_RANK[required]:
+                report.error(
+                    check,
+                    f"SemVer bump too small for this change set: need at least "
+                    f"{required} (new skills/rules require minor+; "
+                    f"fixes/clarifications may use patch), got {kind} "
                     f"({base_v} -> {head_v})",
                     key,
                 )
@@ -740,8 +939,10 @@ def check_version_bump_for_diff(report: Report, base_ref: str | None) -> None:
             + ", ".join(needing),
         )
     elif not any(f.check == check for f in report.errors):
+        kind = actual_kinds[0] if actual_kinds else "unknown"
         print(
-            f"  OK  {check}: version bumped for skill/plugin changes "
+            f"  OK  {check}: version bumped ({kind}, required >= {required}) for "
+            f"skill/plugin changes "
             f"({base_versions[str(PLUGIN_MANIFESTS[0])]} -> "
             f"{head_versions[str(PLUGIN_MANIFESTS[0])]})"
         )
@@ -753,6 +954,10 @@ def resolve_base_ref(cli_base: str | None) -> str | None:
     env_sha = os.environ.get("GITHUB_BASE_SHA") or os.environ.get("GITHUB_EVENT_BASE_SHA")
     if env_sha:
         return env_sha
+    # Push events: compare against the commit before this push.
+    before = os.environ.get("GITHUB_EVENT_BEFORE")
+    if isinstance(before, str) and before and not re.fullmatch(r"0+", before):
+        return before
     base_ref = os.environ.get("GITHUB_BASE_REF")
     if base_ref:
         return base_ref
@@ -770,8 +975,10 @@ def resolve_base_ref(cli_base: str | None) -> str | None:
         ref = base.get("ref")
         if isinstance(ref, str) and ref:
             return ref
+        before = event.get("before")
+        if isinstance(before, str) and before and not re.fullmatch(r"0+", before):
+            return before
     return None
-
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
