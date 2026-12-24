@@ -45,10 +45,10 @@ function readObservedFiles(cwd, items) {
 
   const read = new Set();
   for (const item of items) {
+    // A later command can fail after cat or head has already printed the rule.
     if (
       item.type !== 'commandExecution'
-      || item.status !== 'completed'
-      || item.exitCode !== 0
+      || !['completed', 'failed'].includes(item.status)
       || typeof item.aggregatedOutput !== 'string'
     ) {
       continue;
