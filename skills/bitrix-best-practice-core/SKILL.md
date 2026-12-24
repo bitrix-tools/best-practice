@@ -1,6 +1,6 @@
 ---
 name: bitrix-best-practice-core
-description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitrix24, including controllers, HTTP requests and responses, JSON payloads, routing, module loading, geolocation, URLs, outbound HTTP integrations, JWT, dates and time, configuration, logging, UUID generation, validation, dependency injection, persistent storage, caching, events, error handling, and operation results. Guides selection of Bitrix APIs and framework patterns.
+description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitrix24, including controllers, HTTP requests and responses, JSON payloads, routing, module structure and .settings.php, module loading, geolocation, URLs, outbound HTTP integrations, JWT, dates and time, configuration, logging, UUID generation, validation, dependency injection, persistent storage, caching, events, error handling, and operation results. Guides selection of Bitrix APIs and framework patterns.
 ---
 
 # Bitrix Core Best Practice
@@ -89,6 +89,16 @@ description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitr
 - `CModule::IncludeModule()` или `CModule::IncludeModuleEx()`;
 - optional module integration с fallback при отсутствии модуля;
 - fail-fast dependency, где отсутствие модуля должно привести к ошибке, а не к тихому пропуску.
+
+### Когда читать module.md
+
+Читай [module.md](rules/module.md), если задача затрагивает хотя бы одну из этих областей:
+
+- каркас модуля в `/local/modules/<moduleId>/`: `install/`, `lib/`, `lang/`, `include.php`, `options.php`, `default_option.php`;
+- `install/index.php`, `DoInstall()` / `DoUninstall()`, `InstallDB` / `InstallFiles` / `InstallEvents` и uninstall-пары, `install/version.php`, `ModuleManager::registerModule()`;
+- `{module}/.settings.php`, секции `services`, `controllers`, `console`, `messenger`, `ui.entity-selector`, флаг `readonly`;
+- отличие module `.settings.php` от site-level `/bitrix|.settings.php` / `/local/.settings.php` и `.settings_extra.php`;
+- `Configuration::getInstance($moduleId)`, автозагрузку `lib/` / `registerAutoLoadClasses` / `registerNamespace` в контексте модуля.
 
 ### Когда читать geo-ip.md
 

@@ -32,6 +32,7 @@
 ## Related Rules
 
 - `rules/persistent-storage.md` — для временного server-side state между запросами, который не должен становиться постоянной конфигурацией.
+- `rules/module.md` — для module `.settings.php`, site-level `.settings.php` / `.settings_extra.php` и границы с `options.php` / установщиком модуля.
 
 ## Example 1
 

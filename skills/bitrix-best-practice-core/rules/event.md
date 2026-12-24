@@ -6,6 +6,7 @@
 - Контракт конкретного события определяет отправитель: параметры, допустимые ответы, изменение данных, отмена операции и момент отправки относительно записи или транзакции.
 - ORM-события используют отдельные `Bitrix\Main\ORM\Event` и `ORM\EventResult`; изменение полей и ошибки ORM сюда не входят. За lifecycle записи и `ignoreEvents` переходи в [orm-persistence-write.md](../../bitrix-best-practice-sql/rules/orm-persistence-write.md).
 - `Main\EventResult` — ответ обработчика события, а не обычный service outcome `Main\Result`; за последним переходи в [result.md](result.md).
+- Регистрацию постоянных handler'ов в `InstallDB` / `InstallEvents` и каркас модуля смотри в [module.md](module.md); здесь остаётся контракт самого события и API подписки.
 
 ## Rules
 
