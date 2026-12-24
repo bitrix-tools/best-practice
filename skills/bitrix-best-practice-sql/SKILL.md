@@ -1,6 +1,6 @@
 ---
 name: bitrix-best-practice-sql
-description: Use for Bitrix SQL and ORM patterns raw SQL or Connection queries, DataManager maps or field definitions, Objectify objects or collections, ORM queries or filters, ORM writes or batch persistence. Use when designing, reviewing, or implementing DB reads, writes, schema, or data access code.
+description: Use for Bitrix SQL and ORM patterns raw SQL or Connection queries, DataManager maps or field definitions, Objectify objects or collections, ORM queries or filters, ORM writes or batch persistence, iblock D7 ORM ElementTable SectionTable API_CODE CIBlockElement GetList инфоблоки. Use when designing, reviewing, or implementing DB reads, writes, schema, or data access code.
 ---
 
 # Bitrix Best Practice SQL
@@ -74,6 +74,16 @@ description: Use for Bitrix SQL and ORM patterns raw SQL or Connection queries, 
 - выбор между обычной ORM-записью, batch-операцией, merge/upsert и delete-by-filter;
 - события ORM при записи, `ignoreEvents`, cache cleanup и caveats batch persistence;
 - массовая запись или обновление нескольких строк через ORM lifecycle.
+
+### Когда читать orm-iblock.md
+
+Читай [orm-iblock.md](rules/orm-iblock.md), если задача затрагивает хотя бы одну из этих областей:
+
+- чтение элементов или разделов инфоблока через D7 ORM вместо `CIBlockElement::GetList()` / `CIBlockSection::GetList()`;
+- `Element{ApiCode}Table`, `\Bitrix\Iblock\Iblock::wakeUp()->getEntityDataClass()`, `IblockTable::compileEntity()` или поле `API_CODE`;
+- `\Bitrix\Iblock\ElementTable`, `\Bitrix\Iblock\SectionTable` или `\Bitrix\Iblock\Model\Section::compileEntityByIblock()`;
+- select свойств инфоблока, одиночные и множественные свойства, `cache` / `cache_joins` для iblock ORM-запроса;
+- запись элементов/разделов через `CIBlockElement` / `CIBlockSection`, когда нужен iblock lifecycle, а не прямая ORM-запись.
 
 ### Когда читать transactions.md
 
