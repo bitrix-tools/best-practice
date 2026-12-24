@@ -17,3 +17,7 @@
 .anthropic
 .llama
 .palm
+
+# Python
+__pycache__/
+*.py[cod]
