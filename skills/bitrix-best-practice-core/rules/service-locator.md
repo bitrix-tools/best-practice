@@ -36,6 +36,7 @@
 ## Related Rules
 
 - `rules/controller.md` — для тонкого controller action, action parameter autowiring и общих container-friendly правил controller layer.
+- `rules/module.md` — для каркаса модуля, install lifecycle и остальных секций `{module}/.settings.php` помимо DI-выбора.
 - `rules/persistent-storage.md` — для сценариев, где `ServiceLocator` используется только как путь к `PersistentStorageInterface`, а главный вопрос состоит в выборе storage-механизма.
 - `rules/validation.md` — для случаев, где `ServiceLocator` лишь достаёт `ValidationService`, а главный выбор касается validation attributes, DTO и `ValidationParameter`.
 

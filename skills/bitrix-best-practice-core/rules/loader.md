@@ -4,6 +4,7 @@
 
 - Этот файл покрывает загрузку модулей через `Bitrix\Main\Loader::includeModule()` и `Bitrix\Main\Loader::requireModule()`, а также legacy-совместимость через `CModule::IncludeModule()` и `CModule::IncludeModuleEx()`.
 - Этот файл помогает выбрать между optional dependency и mandatory dependency, когда код зависит от наличия другого модуля.
+- Этот файл не описывает каркас модуля, install lifecycle и `.settings.php`; для них переходи в [module.md](module.md).
 - Этот файл не описывает бизнес-логику внутри `include.php` модуля и не заменяет архитектурные правила слоя, в котором используется загрузка.
 
 ## Rules
@@ -67,6 +68,10 @@ final class Transport
 	}
 }
 ```
+
+## Related Rules
+
+- [module.md](module.md) — структура модуля, `include.php`, install/uninstall и module `.settings.php`.
 
 ## Legacy / Exceptions
 
