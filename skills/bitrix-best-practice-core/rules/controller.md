@@ -4,7 +4,7 @@
 
 - Наследуй контроллер от `Bitrix\Main\Engine\Controller` или профильного наследника вроде `JsonController`; не строй собственный controller lifecycle поверх произвольного базового класса.
 - Держи публичный контракт контроллера в `*Action()`-методах; не прячь action-логику в `init()`, `__construct()`, `processBeforeAction()` или `processAfterAction()`.
-- Настраивай доступ, HTTP-методы, CSRF и прочие входные ограничения через filters; если подходящего встроенного filter'а нет, выноси логику в собственный filter, а не дублируй ее по action'ам.
+- Настраивай доступ, HTTP-методы, CSRF и прочие входные ограничения через filters; если подходящего встроенного filter'а нет, выноси логику в собственный filter, а не дублируй ее по action'ам. Проверки прав на объект, XSS при выводе, upload и open redirect смотри в [rules/security.md](./security.md).
 - Для конфигурации filters и action-ограничений предпочитай attributes из `Bitrix\Main\Engine\ActionFilter\Attribute\...`; `configureActions()` используй только там, где это действительно необходимо для совместимости или для сценариев, которые не выражаются атрибутами.
 - Переопределяя `getDefaultPreFilters()`, расширяй `parent::getDefaultPreFilters()`, а не пересобирай базовую защиту с нуля без необходимости.
 - В `*Action()` держи только orchestration: принять вход, вызвать прикладной код, собрать и вернуть результат.
@@ -21,7 +21,8 @@
 - Если задача упирается в сам error-contract, выбор `code`, `customData` или перенос `ErrorCollection` между слоями, переходи в правило [rules/error.md](./error.md).
 - Для чтения query/post/header/cookie и JSON body используй request API Bitrix; про выбор между `getQuery()`, `getPost()`, `JsonPayload` и low-level input path читай в правиле [rules/request.md](./request.md).
 - Для выбора типа ответа, cookies, redirect и low-level `HttpResponse` path читай в правиле [rules/response.md](./response.md).
-- Про валидацию внутри контроллера читай в правиле [rules/validation.md](./validation.md)
+- Про валидацию внутри контроллера читай в правиле [rules/validation.md](./validation.md).
+- `Authentication` и CSRF filter не заменяют object-level authorization; для IDOR, операций и прав на сущность читай [rules/security.md](./security.md).
 
 ## Пример 1
 

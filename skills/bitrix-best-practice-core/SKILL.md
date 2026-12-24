@@ -1,6 +1,6 @@
 ---
 name: bitrix-best-practice-core
-description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitrix24, including controllers, HTTP requests and responses, JSON payloads, routing, module loading, geolocation, URLs, outbound HTTP integrations, JWT, dates and time, configuration, logging, UUID generation, validation, dependency injection, persistent storage, caching, events, error handling, and operation results. Guides selection of Bitrix APIs and framework patterns.
+description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitrix24, including controllers, HTTP requests and responses, JSON payloads, routing, module loading, geolocation, URLs, outbound HTTP integrations, JWT, dates and time, configuration, logging, UUID generation, validation, dependency injection, persistent storage, caching, events, error handling, operation results, and application security. Guides selection of Bitrix APIs and framework patterns.
 ---
 
 # Bitrix Core Best Practice
@@ -183,6 +183,18 @@ description: Use when designing, writing, or reviewing PHP in Bitrix CMS or Bitr
 - автоматическая валидация входа до входа в action или ручная валидация DTO / command в service layer;
 - выбор между validation attributes, `ValidationParameter` и явным `ValidationService::validate()`;
 - custom validators и custom validation attributes поверх `Bitrix\Main\Validation`.
+
+### Когда читать security.md
+
+Читай [security.md](rules/security.md), если задача затрагивает хотя бы одну из этих областей:
+
+- CSRF вне Engine Controller filters: `check_bitrix_sessid()`, `bitrix_sessid_post()`, `bitrix_sessid_get()`, заголовок `X-Bitrix-Csrf-Token` или отключение `ActionFilter\Csrf`;
+- XSS и экранирование вывода: `htmlspecialcharsbx()`, `HtmlFilter::encode()`, `CUtil::JSEscape()`, `CBXSanitizer` / `sanitizeHtml()`;
+- проверки прав и IDOR: `canDoOperation()`, `GetGroupRight()`, `CHECK_PERMISSIONS`, `CIBlockElementRights::UserHasRightTo()` после `Authentication`;
+- безопасную загрузку файлов: `CFile::CheckFile()`, `CFile::CheckImageFile()`, `CFile::SaveFile()`, `CFile::MakeFileArray()`;
+- open redirect: `LocalRedirect()` / `Redirect` с `skip_security_check` / `$skipSecurity` и user-controlled URL;
+- секреты в коде или выбор `.settings.php` / `Configuration` вместо хардкода;
+- небезопасную десериализацию: `CheckSerializedData()`, `unserialize(..., ['allowed_classes' => false])` или отказ от PHP serialize в пользу JSON.
 
 ### Когда читать service-locator.md
 

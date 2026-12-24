@@ -16,7 +16,7 @@
 - HTTP status задавай через `setStatus()` или `getHeaders()->setStatus()`, а не через ручной `header('HTTP/1.1 ...')`.
 - Для JSON по умолчанию используй `Bitrix\Main\Engine\Response\Json`, а не ручной `Content-Type: application/json` и `json_encode(...)` в controller.
 - `Bitrix\Main\Engine\Response\AjaxJson` используй только когда нужен именно bitrix-формат envelope `status` / `data` / `errors`, а не как автоматический wrapper для любого JSON response.
-- Для redirect используй `Redirect` или `redirectTo()`, а не ручной `Location` header.
+- Для redirect используй `Redirect` или `redirectTo()`, а не ручной `Location` header. Не передавай `skipSecurity` / `skip_security_check` для URL из пользовательского ввода; детали — в [rules/security.md](./security.md).
 - Для render-response используй `renderView()`, `renderComponent()`, `renderComponentAjax()` или `renderExtension()`, а не ручную сборку HTML в `setContent()`.
 - Cookies ставь через `Bitrix\Main\Web\Cookie` и `addCookie()`, а не через ручной `Set-Cookie` header или `setcookie()` как default path.
 - Не собирай вручную имя cookie, `secure`, `httpOnly`, `sameSite` и domain defaults, если их уже выражает `Bitrix\Main\Web\Cookie`.
@@ -41,6 +41,7 @@
 
 - `rules/controller.md` — для того, как action возвращает response в общем controller lifecycle и где проходит граница между orchestration и response handling.
 - `rules/request.md` — для чтения request headers, cookies и JSON body до сборки ответа.
+- `rules/security.md` — для open redirect: когда нельзя передавать `skipSecurity` / `skip_security_check` на user-controlled URL.
 
 ## Example 1
 
