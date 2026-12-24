@@ -282,3 +282,45 @@
     forbidden:
       - skills/bitrix-best-practice-core/rules/routing.md
       - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md
+
+- description: core-request-response
+  vars:
+    task: >-
+      Прочитай JSON из тела HTTP-запроса в обычном PHP-обработчике и верни JSON-ответ со статусом
+      201 через штатный API.
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/request.md
+      - skills/bitrix-best-practice-core/rules/response.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/routing.md
+      - skills/bitrix-best-practice-core/rules/http-client.md
+
+- description: core-action-validation
+  vars:
+    task: >-
+      Добавь к action сохранения в Engine Controller предфильтр на POST и проверку полей входного
+      DTO через штатные атрибуты.
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/controller.md
+      - skills/bitrix-best-practice-core/rules/validation.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/routing.md
+      - skills/bitrix-best-practice-sql/rules/orm-persistence-write.md
+
+- description: core-cache-storage
+  vars:
+    task: >-
+      Сохраняй прогресс многошагового импорта до его завершения, а вычисляемую сводку кешируй
+      отдельно. При потере сводки её можно пересчитать.
+  metadata:
+    required:
+      - skills/bitrix-best-practice-core/SKILL.md
+      - skills/bitrix-best-practice-core/rules/persistent-storage.md
+      - skills/bitrix-best-practice-core/rules/cache.md
+    forbidden:
+      - skills/bitrix-best-practice-core/rules/option.md
+      - skills/bitrix-best-practice-sql/rules/orm-datamanager-map.md

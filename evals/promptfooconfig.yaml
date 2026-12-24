@@ -45,5 +45,4 @@ defaultTest:
           reason: reasons.join('. ') || 'Маршрутизация соответствует сценарию',
         };
 tests:
-  - file://./routing/core/*.yaml
-  - file://./routing/sql/*.yaml
+  - file://./routing/*.yaml
