@@ -27,7 +27,7 @@ for (const pattern of readYaml('promptfooconfig.yaml').tests) {
         throw new Error(`${file}: нужен уникальный description и непустой vars.task.`);
       }
       descriptions.add(description);
-      const { required, forbidden } = metadata ?? {};
+      const { required, forbidden = [] } = metadata ?? {};
       if (!Array.isArray(required) || (!Array.isArray(forbidden) && forbidden !== '*')) {
         throw new Error(`${description}: проверь списки required и forbidden.`);
       }

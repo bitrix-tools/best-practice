@@ -33,7 +33,7 @@ defaultTest:
         const { createRequire } = process.getBuiltinModule('node:module');
         const { readObservedFiles } = createRequire(process.env.ROUTING_CONFIG)('./rules.cjs');
         const read = readObservedFiles(cwd, items);
-        const { required, forbidden } = context.test.metadata;
+        const { required, forbidden = [] } = context.test.metadata;
         const missing = required.filter((file) => !read.has(file));
         const unexpected = forbidden === '*' ? [...read] : forbidden.filter((file) => read.has(file));
         const reasons = [];

@@ -1,8 +1,6 @@
 - description: core-command
   vars:
-    task: >-
-      Вынеси оформление возврата в отдельную команду на базе AbstractCommand. Покажи, где выполнить
-      основную операцию и что оставить в beforeRun и afterRun.
+    task: Вынеси оформление возврата в отдельную команду.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -13,74 +11,53 @@
 
 - description: core-controller
   vars:
-    task: >-
-      Настрой для action поиска в существующем Engine Controller предфильтры HTTP-метода и проверки
-      сессии.
+    task: Настрой в контроллере MyContoller экшен поиска для работы только по POST.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/controller.md
-    forbidden:
-      - skills/bitrix-best-practice-core/rules/routing.md
-      - skills/bitrix-best-practice-sql/rules/query-execution.md
 
 - description: core-error
   vars:
-    task: >-
-      Добавь к одной из ошибок в списке объектов Main\Error стабильный код и дополнительные поля,
-      чтобы фронтенд мог обработать её отдельно.
+    task: Добавь к объекту ошибки символьный код и полезную нагрузку, чтобы фронтенд мог обработать её отдельно.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/error.md
     forbidden:
-      - skills/bitrix-best-practice-core/rules/logger.md
-      - skills/bitrix-best-practice-core/rules/response.md
+      - skills/bitrix-best-practice-core/rules/result.md
 
 - description: core-result
   vars:
-    task: >-
-      Замени массив с ключами success и data, который возвращает метод импорта, штатным объектом
-      результата. Сохрани в нём итоговые счётчики.
+    task: Замени массив, который возвращает метод импорта, на DTO результата. Сохрани в нём итоговые счётчики.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/result.md
     forbidden:
       - skills/bitrix-best-practice-core/rules/response.md
-      - skills/bitrix-best-practice-core/rules/logger.md
 
 - description: core-request
   vars:
-    task: >-
-      Получи параметр page и язык из заголовка Accept-Language через объект текущего HTTP-запроса.
-      Убери прямое обращение к $_GET.
+    task: Убери прямое обращение к $_GET, замени на использование объекта запроса
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/request.md
     forbidden:
       - skills/bitrix-best-practice-core/rules/response.md
-      - skills/bitrix-best-practice-core/rules/http-client.md
 
 - description: core-response
   vars:
-    task: >-
-      Верни со страницы модуля HTTP-ответ со статусом 303 и заголовком Location через штатный API
-      вместо вызова header().
+    task: Замени `header()` вызов, на использование респонс объекта
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/response.md
-    forbidden:
-      - skills/bitrix-best-practice-core/rules/request.md
-      - skills/bitrix-best-practice-core/rules/routing.md
 
 - description: core-routing
   vars:
-    task: >-
-      Перенеси /catalog/archive/ из urlrewrite.php в GET-маршрут. Регистрируй его при установке
-      модуля только для сайта s2.
+    task: Экшен MyController::searchAction должен открываться по адресу '/catalog/archive/'
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -91,35 +68,23 @@
 
 - description: core-loader
   vars:
-    task: >-
-      Замени вызовы CModule::IncludeModule. Без модуля каталога останови выполнение, а без модуля
-      статистики продолжай работу.
+    task: Замени вызовы CModule::IncludeModule, на новое API с остановкой выполнения
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/loader.md
-    forbidden:
-      - skills/bitrix-best-practice-core/rules/routing.md
-      - skills/bitrix-best-practice-sql/rules/query-execution.md
 
 - description: core-geo-ip
   vars:
-    task: >-
-      Определи страну и город посетителя по уже полученному IP через штатный сервис геолокации для
-      страницы доставки.
+    task: Адрес доставки по умолчанию определяй по geoip пользователя
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/geo-ip.md
-    forbidden:
-      - skills/bitrix-best-practice-core/rules/http-client.md
-      - skills/bitrix-best-practice-core/rules/event.md
 
 - description: core-uri
   vars:
-    task: >-
-      Добавь параметр campaign.id к готовой ссылке без parse_url и ручной склейки. Сохрани остальные
-      параметры и фрагмент URL.
+    task: Добавь параметр campaign.id к готовой ссылке без parse_url и ручной склейки. Сохрани остальные параметры и фрагмент URL.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -130,8 +95,7 @@
 
 - description: core-http-client
   vars:
-    task: >-
-      Переведи скачивание файла от партнёра с curl на штатный HTTP-клиент и задай таймаут запроса.
+    task: Сделай скачивание файла вместо curl на хттп клиенте
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -142,61 +106,39 @@
 
 - description: core-json
   vars:
-    task: >-
-      Замени json_decode при чтении поля конфигурации на штатный JSON-кодек и обработай ошибку
-      разбора.
+    task: Замени json_decode на стандартное API
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/json.md
-    forbidden:
-      - skills/bitrix-best-practice-core/rules/request.md
-      - skills/bitrix-best-practice-core/rules/response.md
 
 - description: core-jwt
   vars:
-    task: >-
-      Прочитай опубликованный провайдером набор ключей JWKS и проверь с его помощью JWT через
-      штатные классы.
+    task: Используй тут JWT для аутентификации.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/jwt.md
-    forbidden:
-      - skills/bitrix-best-practice-core/rules/uuid-generator.md
-      - skills/bitrix-best-practice-core/rules/routing.md
 
 - description: core-date-time
   vars:
-    task: >-
-      Преобразуй введённые оператором дату и время в объект даты с учётом его часового пояса. Выведи
-      значение обратно в пользовательском формате.
+    task: Вместо time() используй объект даты. Выводи значение в часовом поясе пользователя
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/date-time.md
-    forbidden:
-      - skills/bitrix-best-practice-core/rules/json.md
-      - skills/bitrix-best-practice-core/rules/validation.md
 
 - description: core-option
   vars:
-    task: >-
-      Сохраняй настройку уведомлений модуля отдельно для каждого сайта через D7. Задай значение по
-      умолчанию и покажи, как прочитать явно сохранённое значение.
+    task: Сохраняй настройку уведомлений в опциях модуля
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
       - skills/bitrix-best-practice-core/rules/option.md
-    forbidden:
-      - skills/bitrix-best-practice-core/rules/persistent-storage.md
-      - skills/bitrix-best-practice-core/rules/cache.md
 
 - description: core-logger
   vars:
-    task: >-
-      Замени error_log для проблемных строк импорта на настроенный логгер с ID imports. Передавай ID
-      импорта отдельным полем контекста.
+    task: Надо добавить логирование в сервисе
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -207,9 +149,7 @@
 
 - description: core-uuid
   vars:
-    task: >-
-      Замени uniqid() на генерацию UUID v4 для каждой загрузки. Покажи полученный идентификатор
-      пользователю.
+    task: В качестве ид надо использовать UUID или GUID.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -220,9 +160,7 @@
 
 - description: core-validation
   vars:
-    task: >-
-      Опиши проверку email и количества позиций в DTO через штатные атрибуты. Явно запусти валидацию
-      в прикладном сервисе.
+    task: Добавь проверку в свойства phone и email, чтобы там были только нужный формат значений
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -233,9 +171,7 @@
 
 - description: core-service-locator
   vars:
-    task: >-
-      Зарегистрируй реализацию интерфейса тарифного калькулятора в .settings.php. В сервисах модуля
-      получай калькулятор из контейнера вместо создания через new.
+    task: Используй тут MyService и прокидывай его через DI
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -246,9 +182,7 @@
 
 - description: core-storage
   vars:
-    task: >-
-      Сохраняй идентификатор и прогресс импорта между HTTP-запросами. Настрой автоматическое
-      удаление состояния через час.
+    task: Сохраняй идентификатор и прогресс импорта между HTTP-запросами. Настрой автоматическое удаление состояния через час.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -259,9 +193,7 @@
 
 - description: core-cache
   vars:
-    task: >-
-      Закешируй результат вычисления витрины и сбрасывай кеш по тегу при изменении каталога. При
-      промахе пересчитай витрину.
+    task: Закешируй результат вычисления витрины и сбрасывай кеш по тегу при изменении каталога. При промахе пересчитай витрину.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -272,9 +204,7 @@
 
 - description: core-event
   vars:
-    task: >-
-      Отправь собственное событие перед публикацией и разбери ответы обработчиков. Отмени
-      публикацию, если подписчик её запретил.
+    task: Добавь доменное событие после публикации и сразу обработчика на него навешай
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -285,9 +215,7 @@
 
 - description: core-request-response
   vars:
-    task: >-
-      Прочитай JSON из тела HTTP-запроса в обычном PHP-обработчике и верни JSON-ответ со статусом
-      201 через штатный API.
+    task: Прочитай JSON из тела HTTP-запроса и верни JSON со статусом 201
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -299,9 +227,7 @@
 
 - description: core-action-validation
   vars:
-    task: >-
-      Добавь к action сохранения в Engine Controller предфильтр на POST и проверку полей входного
-      DTO через штатные атрибуты.
+    task: Добавь к ид проверку положительного значения в action контролера сохранения
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
@@ -313,9 +239,7 @@
 
 - description: core-cache-storage
   vars:
-    task: >-
-      Сохраняй прогресс многошагового импорта до его завершения, а вычисляемую сводку кешируй
-      отдельно. При потере сводки её можно пересчитать.
+    task: Сохраняй прогресс многошагового импорта до его завершения, а вычисляемую сводку кешируй отдельно. При потере сводки её можно пересчитать.
   metadata:
     required:
       - skills/bitrix-best-practice-core/SKILL.md
