@@ -2,7 +2,6 @@
 name: bitrix-best-practice-sql
 description: Use for Bitrix SQL and ORM patterns raw SQL or Connection queries, DataManager maps or field definitions, Objectify objects or collections, ORM queries or filters, ORM writes or batch persistence. Use when designing, reviewing, or implementing DB reads, writes, schema, or data access code.
 ---
-
 # Bitrix Best Practice SQL
 
 Скилл помогает понять, какие нужно использовать SQL/DB best practices.
@@ -12,9 +11,11 @@ description: Use for Bitrix SQL and ORM patterns raw SQL or Connection queries, 
 
 1. Определи, действительно ли задача затрагивает SQL, ORM или хранение данных.
 2. Выдели конкретную DB-область задачи: чтение, запись, схема, миграция, производительность, консистентность или безопасность запроса.
-3. Открой только те rule-файлы, которые напрямую относятся к этой DB-области.
-4. Сначала следуй более строгим правилам репозитория и ограничениям модуля.
-5. Предпочитай framework-native и Bitrix-native паттерны работы с данными вместо самодельных SQL- и storage-абстракций.
+3. По словарю ниже выбери только те rule-файлы, которые напрямую относятся к задаче. В текущем документе приведены только критерии выбора.
+4. До подготовки решения или ревью обязательно прочитай выбранные файлы, даже если API тебе знаком.
+5. Ищи по содержимому только в выбранных файлах. Не запускай поиск по всему каталогу `rules/` или скиллу.
+6. Сначала следуй более строгим правилам репозитория и ограничениям модуля.
+7. Предпочитай framework-native и Bitrix-native паттерны работы с данными вместо самодельных SQL- и storage-абстракций.
 
 ## Выбор rule-файла
 
