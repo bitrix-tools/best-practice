@@ -27,7 +27,7 @@
 - Если нужно сохранить один объект с его state и relations, выбирай `object->save()`.
 - Если нужно просто добавить или обновить одну строку массива данных, выбирай `add()` или `update()`.
 - Если нужно вставить или обновить много однотипных строк, сначала оцени `addMulti()` или `updateMulti()`.
-- Если нужен массовый delete по ORM filter без подъемa каждой сущности, выбирай `deleteByFilter()` с узким фильтром.
+- Если нужен массовый delete по ORM filter без подъема каждой сущности, выбирай `deleteByFilter()` с узким фильтром.
 - Если нужен upsert по unique/primary key, сначала реши семантику конфликта: ignore или merge, а затем подбирай `InsertIgnore`/`Merge` strategy или dedicated helper method.
 - Если задача уже не про запись, а про построение filters, object fetch или shape результата, возвращайся в `rules/orm-query-filter.md` и `rules/orm-objectify.md`.
 
